@@ -24,13 +24,13 @@ export interface Params {
   staleSlots: number; probeSol: number; absorbBook: boolean; gradBook: boolean; trancheExit: boolean; tier0: number; tier1: number; tier2: number; rqShare: number; buildPnlFloor: number; buildBuyers: number; buildNet: number;
 }
 export const DEFAULT_PARAMS: Params = {
-  entryRqLo: 18, entryRqHi: 34, minAge: 35, maxAge: 900,
-  minBuyers15: 12, minNet15: 1, maxTopShare: 0.4, minMedBuy: 0.2,
+  entryRqLo: 22, entryRqHi: 40, minAge: 40, maxAge: 900,
+  minBuyers15: 16, minNet15: 1, maxTopShare: 0.4, minMedBuy: 0.2,
   initialSol: 0.5, milestones: [30, 42, 55, 68], milestoneAddSol: 0.7, maxPositionSol: 4,
   stopLoss: 0.18, coinLossCapSol: 0.4, bankSteps: [[1.35, 0.4], [1.8, 0.35], [2.6, 0.3]],
   trailArm: 0.5, trailDrop: 0.4, rqDropExit: 0.35, maxHoldSlots: 1200,
-  buySlipBps: 2500, maxEntries: 2, cooldown: 120, maxExposureSol: 8.5,
-  staleSlots: 90, probeSol: 0.02, absorbBook: false, gradBook: true, trancheExit: false, tier0: 0.3, tier1: 0.45, tier2: 0.65, rqShare: 0.14, buildPnlFloor: -0.15, buildBuyers: 9, buildNet: -0.5,
+  buySlipBps: 2500, maxEntries: 2, cooldown: 120, maxExposureSol: 7.5,
+  staleSlots: 90, probeSol: 0.02, absorbBook: false, gradBook: true, trancheExit: false, tier0: 0.2, tier1: 0.35, tier2: 0.55, rqShare: 0.14, buildPnlFloor: -0.15, buildBuyers: 9, buildNet: -0.5,
 };
 
 interface Tick { slot: number; buy: boolean; sol: number; user: string; price: number }
