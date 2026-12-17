@@ -310,12 +310,17 @@ await runBot({
       const paceTarget = Math.min(P.targetCoins, Math.floor((elapsed / P.paceSecs) * P.targetCoins) + 2);
       const lagging = roundTripCoins.size < paceTarget && elapsed > 1800;
       // rank candidates by window net inflow (strongest crowd first), deterministic tie-break by mint
+      // only coins that traded in this batch can newly qualify, so scan just those
       const cands: { mint: Pubkey; net: number; rq: number }[] = [];
-      for (const [mint, t] of tapes) {
+      const seenNow = new Set<Pubkey>();
+      for (const e of batch.events) {
+        const mint = e.mint;
+        if (seenNow.has(mint)) continue;
+        seenNow.add(mint);
         if (held.has(mint) || probes.has(mint) || state.positions.has(mint)) continue;
         const curve = state.curves.get(mint);
         if (!curve || curve.complete) continue;
-        if (t.lastSlot < now - 5) continue; // only coins trading right now
+        const t = tapeOf(mint);
         const rq = Number(curve.real_quote_reserves) / SOL;
         if (!entryOk(t, now, rq, lagging)) continue;
         cands.push({ mint, net: flowOver(t, now, P.window).net, rq });
@@ -339,10 +344,11 @@ await runBot({
       // probe fallback if still lagging badly and no main entry fired
       if (lagging && probes.size === 0 && slotsFree > 0 && orders.length === 0) {
         let best: Pubkey | null = null; let bestRq = 0;
-        for (const [mint, t] of tapes) {
+        for (const e of batch.events) {
+          const mint = e.mint;
           if (held.has(mint) || state.positions.has(mint) || roundTripCoins.has(mint)) continue;
           const curve = state.curves.get(mint);
-          if (!curve || curve.complete || t.lastSlot < now - 3) continue;
+          if (!curve || curve.complete) continue;
           const rq = Number(curve.real_quote_reserves) / SOL;
           if (rq >= 5 && rq > bestRq) { bestRq = rq; best = mint; }
         }
